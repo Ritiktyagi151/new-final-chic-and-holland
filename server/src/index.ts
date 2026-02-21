@@ -88,7 +88,7 @@ const foldersToCreate = [
   FOLDER_NAMES.EMPLOYEES,
   FOLDER_NAMES.ORDERS,
   FOLDER_NAMES.SETTINGS, // ⬅️ Added for Color Chart uploads
-  
+
 ];
 
 // -----------------
@@ -111,12 +111,17 @@ app.use(express.urlencoded({ limit: "20mb", extended: true }));
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: [
+      "http://chicandholland.com",
+      "http://www.chicandholland.com",
+      "https://chicandholland.com",
+      "https://www.chicandholland.com"
+    ],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
-    methods: ["GET", "POST", "PUT", "DELETE","PATCH"],
-  })  
-);  
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+  })
+);
 
 
 
@@ -132,14 +137,14 @@ app.use("/uploads/ppt", express.static("uploads/ppt"));
 (async () => {
   try {
     if (!db) throw new Error(`Error initializing the database`);
-    
+
     // Create static folders if not exist
     if (!fs.existsSync(publicFolder)) fs.mkdirSync(publicFolder);
     for (const name of foldersToCreate) {
       const dir = path.join(publicFolder, name);
       if (!fs.existsSync(dir)) fs.mkdirSync(dir);
     }
-    
+
     await db.initialize();
 
 if (process.env.RUN_SEEDER === "true") {
@@ -151,7 +156,7 @@ if (process.env.RUN_SEEDER === "true") {
 }
 
     await initializeData(); // seed countries/currencies if needed
-    
+
     app.listen(port, () => {
       console.log(`✅ Server is running on port ${port}`);
     });
@@ -282,4 +287,3 @@ app.use("*", async (req, res) => {
 
 // --------------------
 // Global Error Handler
-app.use(errorHandler);
